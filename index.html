@@ -128,7 +128,7 @@
   <!-- MAIN STUDIO HUD -->
   <div id="studio-hud">
     <!-- TOP FLOATING TOOLBAR -->
-    <header class="fixed top-2 left-2 right-2 z-30 flex flex-col gap-1.5 pointer-events-none">
+    <header id="studio-header" class="fixed top-2 left-2 right-2 z-30 flex flex-col gap-1.5 pointer-events-none">
       <div class="flex flex-wrap items-center justify-between gap-1.5">
         <!-- Brand & Project Save/Undo/Redo Pill -->
         <div class="flex items-center gap-1.5 flex-wrap pointer-events-auto">
@@ -229,8 +229,8 @@
     </header>
 
     <!-- LEFT SKETCHUP-STYLE ICON TOOLBAR + CONTEXTUAL DRAWER -->
-    <aside class="fixed left-2.5 top-1/2 -translate-y-1/2 z-30 flex items-center gap-2 pointer-events-none">
-      <div class="glass-panel pointer-events-auto rounded-3xl p-1.5 flex flex-col gap-1">
+    <aside id="left-tool-aside" class="fixed left-2.5 top-[6.6rem] sm:top-[6.8rem] bottom-[4.6rem] z-30 flex items-start gap-2 pointer-events-none">
+      <div class="glass-panel pointer-events-auto rounded-3xl p-1.5 flex flex-col gap-1 max-h-full overflow-y-auto no-scrollbar">
         <!-- Select -->
         <button onclick="selectTool('select')" data-tool="select" class="skp-btn w-12 h-11 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-indigo-600 text-white shadow-md transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/></svg>
@@ -299,7 +299,7 @@
       </div>
 
       <!-- Contextual Drawer -->
-      <div id="tool-drawer" class="hidden glass-panel pointer-events-auto rounded-3xl p-3 w-80 max-h-[72vh] overflow-y-auto thin-scroll space-y-2.5">
+      <div id="tool-drawer" class="hidden glass-panel pointer-events-auto rounded-3xl p-3 w-80 max-h-full overflow-y-auto thin-scroll space-y-2.5">
         <div class="flex items-center justify-between border-b border-slate-200/80 pb-1.5 sticky top-0 bg-white/80 backdrop-blur-sm z-10">
           <span id="drawer-title" class="text-xs font-extrabold text-slate-900">ตัวเลือก</span>
           <button onclick="cancelActiveTool()" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold flex items-center justify-center">✕</button>
@@ -4136,7 +4136,17 @@
       perspCam.updateProjectionMatrix();
       updateCameraTransform();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      syncToolRailOffset();
     });
+
+    function syncToolRailOffset() {
+      const headerEl = document.getElementById('studio-header');
+      const asideEl = document.getElementById('left-tool-aside');
+      if (headerEl && asideEl) {
+        const headerBottom = headerEl.getBoundingClientRect().bottom;
+        asideEl.style.top = `${Math.ceil(headerBottom + 8)}px`;
+      }
+    }
 
     function animate() {
       requestAnimationFrame(animate);
@@ -4148,8 +4158,9 @@
       applySkyAndSun();
       setLanguage('th');
       loadDemoHouse();
+      syncToolRailOffset();
       animate();
     };
   </script>
 </body>
-  </html>
+</html>
